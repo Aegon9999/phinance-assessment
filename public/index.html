@@ -1,0 +1,513 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Phinance Partners - Assessment Operativo</title>
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body { font-family: 'Segoe UI','Helvetica Neue',Arial,sans-serif; background: #fff; color: #2D333B; }
+.hide { display: none !important; }
+.screen { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 20px; }
+.navy { color: #1E3A5F; }
+.ft { font-family: Georgia,'Times New Roman',serif; }
+.btn { padding: 12px 28px; border-radius: 8px; font-weight: 600; font-size: 14px; cursor: pointer; font-family: inherit; transition: all 0.2s; }
+.btn-primary { border: none; background: #1E3A5F; color: #fff; }
+.btn-ghost { border: 1px solid #E2E6EB; background: transparent; color: #1E3A5F; }
+.btn-danger { border: none; background: #C0392B; color: #fff; font-size: 12px; padding: 6px 14px; }
+.btn-sm { font-size: 12px; padding: 6px 14px; }
+.btn:disabled { background: #E2E6EB; color: #8C95A1; cursor: default; }
+
+.option-btn {
+  display: flex; align-items: center; gap: 10px; padding: 10px 14px; border-radius: 7px;
+  border: 1.5px solid #E2E6EB; background: #fff; cursor: pointer; text-align: left;
+  font-size: 13px; color: #2D333B; font-family: inherit; transition: all 0.12s; width: 100%;
+}
+.option-btn.selected { border-color: #3B7DD8; background: #EDF2F7; }
+.option-btn.altro-selected { border-color: #1E3A5F; background: rgba(30,58,95,0.03); }
+
+.dot {
+  width: 18px; height: 18px; border: 2px solid #E2E6EB; display: inline-flex;
+  align-items: center; justify-content: center; color: #fff; font-size: 10px;
+  font-weight: 800; transition: all 0.15s; flex-shrink: 0;
+}
+.dot.radio { border-radius: 9px; }
+.dot.check { border-radius: 4px; }
+.dot.on { border: none; background: #3B7DD8; }
+.dot.on.altro { background: #1E3A5F; }
+
+.card { background: #fff; border-radius: 10px; padding: 20px; border: 1px solid #E2E6EB; }
+.bar-bg { background: #F0F2F5; border-radius: 3px; height: 6px; overflow: hidden; }
+.bar-fill { height: 100%; border-radius: 3px; transition: width 0.5s; }
+
+.progress-bar { max-width: 640px; margin: 8px auto 0; background: #F0F2F5; border-radius: 3px; height: 3px; overflow: hidden; }
+.progress-fill { height: 100%; background: #1E3A5F; border-radius: 3px; transition: width 0.4s; }
+
+.grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; }
+.section-head { display: flex; align-items: center; gap: 8px; margin-top: 28px; margin-bottom: 12px; }
+.section-dot { width: 4px; height: 18px; border-radius: 2px; }
+
+.resp-row { display: flex; align-items: center; justify-content: space-between; padding: 12px 16px; border-radius: 8px; background: #fff; border: 1px solid #E2E6EB; margin-bottom: 8px; gap: 12px; }
+.resp-row.confirming { border-color: #C0392B; }
+
+.altro-input {
+  margin-left: 28px; padding: 8px 12px; border-radius: 6px; font-size: 13px;
+  border: 1.5px solid #E2E6EB; background: #FAFBFC; color: #2D333B;
+  outline: none; width: calc(100% - 40px); font-family: inherit; margin-top: 5px;
+}
+</style>
+</head>
+<body>
+
+<!-- LANDING -->
+<div id="page-landing" class="screen">
+  <div style="max-width:480px;width:100%;text-align:center">
+    <div class="ft" style="margin-bottom:4px">
+      <span style="font-size:52px;color:#1E3A5F">&Phi;</span>
+      <span style="font-size:28px;color:#1E3A5F;margin-left:4px">PHINANCE</span>
+    </div>
+    <div style="font-size:16px;color:#9BA7B4;letter-spacing:8px;margin-bottom:28px">PARTNERS</div>
+    <div style="width:40px;height:1px;background:#E2E6EB;margin:0 auto 28px"></div>
+    <h2 class="ft navy" style="font-size:22px;font-weight:400;margin-bottom:8px">Assessment Operativo</h2>
+    <p style="color:#8C95A1;font-size:14px;line-height:1.7;margin-bottom:36px">
+      Questionario anonimo per identificare aree di miglioramento su processi, strumenti e produttività. Tempo stimato: 5 minuti.
+    </p>
+    <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap">
+      <button class="btn btn-primary" onclick="startSurvey()">Compila il Questionario</button>
+      <button class="btn btn-ghost" onclick="showAuth()">Dashboard <span id="resp-count-landing"></span></button>
+    </div>
+  </div>
+</div>
+
+<!-- AUTH -->
+<div id="page-auth" class="screen hide">
+  <div style="max-width:380px;width:100%;text-align:center">
+    <div class="ft navy" style="font-size:36px;margin-bottom:16px">&Phi;</div>
+    <h2 class="ft navy" style="font-size:20px;font-weight:400;margin-bottom:6px">Area Riservata</h2>
+    <p style="color:#8C95A1;font-size:13px;margin-bottom:24px">Inserisci il codice di accesso per visualizzare i risultati.</p>
+    <input type="password" id="pw-input" placeholder="Codice" onkeydown="if(event.key==='Enter')tryUnlock()"
+      style="width:100%;padding:12px 16px;border-radius:8px;font-size:15px;text-align:center;border:1.5px solid #E2E6EB;background:#FAFBFC;color:#1E3A5F;outline:none;letter-spacing:3px;font-family:inherit">
+    <p id="pw-error" class="hide" style="color:#C0392B;font-size:12px;margin-top:8px">Codice non valido.</p>
+    <div style="margin-top:20px;display:flex;gap:10px;justify-content:center">
+      <button class="btn btn-ghost" onclick="showLanding()">Indietro</button>
+      <button class="btn btn-primary" onclick="tryUnlock()">Accedi</button>
+    </div>
+  </div>
+</div>
+
+<!-- SURVEY -->
+<div id="page-survey" class="hide" style="min-height:100vh;background:#FAFBFC">
+  <div style="background:#fff;border-bottom:1px solid #E2E6EB;padding:12px 20px;position:sticky;top:0;z-index:10">
+    <div style="max-width:640px;margin:0 auto;display:flex;justify-content:space-between;align-items:center">
+      <div style="display:flex;align-items:center;gap:10px">
+        <span class="ft navy" style="font-size:20px">&Phi;</span>
+        <button onclick="surveyBack()" style="background:none;border:none;color:#1E3A5F;cursor:pointer;font-size:13px;font-weight:500;font-family:inherit">&lt; <span id="back-label">Home</span></button>
+      </div>
+      <span style="color:#8C95A1;font-size:12px" id="sec-counter"></span>
+    </div>
+    <div class="progress-bar"><div class="progress-fill" id="progress-fill"></div></div>
+  </div>
+  <div style="max-width:640px;margin:0 auto;padding:28px 20px 60px" id="survey-content"></div>
+  <div style="max-width:640px;margin:0 auto;padding:0 20px 40px;display:flex;justify-content:flex-end;align-items:center;gap:12px">
+    <span id="sec-hint" style="font-size:11px;color:#8C95A1"></span>
+    <button class="btn btn-primary" id="survey-next-btn" onclick="surveyNext()">Avanti -&gt;</button>
+  </div>
+</div>
+
+<!-- DONE -->
+<div id="page-done" class="screen hide">
+  <div style="max-width:420px;text-align:center">
+    <div style="width:52px;height:52px;border-radius:26px;background:rgba(39,174,96,0.1);display:flex;align-items:center;justify-content:center;margin:0 auto 20px;color:#27AE60;font-size:24px;font-weight:700">&#10003;</div>
+    <h2 class="ft navy" style="font-size:22px;font-weight:400;margin-bottom:8px">Grazie</h2>
+    <p style="color:#8C95A1;font-size:14px;line-height:1.7;margin-bottom:28px">Le tue risposte sono state registrate.</p>
+    <button class="btn btn-primary" onclick="showLanding()">Torna alla Home</button>
+  </div>
+</div>
+
+<!-- DASHBOARD -->
+<div id="page-dash" class="hide" style="min-height:100vh;background:#FAFBFC">
+  <div style="background:#fff;border-bottom:1px solid #E2E6EB;padding:16px 20px">
+    <div style="max-width:860px;margin:0 auto;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px">
+      <div style="display:flex;align-items:center;gap:16px">
+        <button onclick="showLanding()" style="background:none;border:none;color:#8C95A1;cursor:pointer;font-size:13px;font-family:inherit">&lt;- Esci</button>
+        <div style="height:20px;width:1px;background:#E2E6EB"></div>
+        <span class="ft navy" style="font-size:22px">&Phi;</span>
+        <span class="ft navy" style="font-size:15px">Dashboard Risultati</span>
+      </div>
+      <div style="display:flex;align-items:center;gap:12px">
+        <span class="navy" style="font-size:22px;font-weight:700" id="dash-count">0</span>
+        <span style="color:#8C95A1;font-size:12px">risposte</span>
+        <button class="btn btn-ghost btn-sm" onclick="exportPDF()">Esporta PDF</button>
+      </div>
+    </div>
+  </div>
+  <div style="max-width:860px;margin:0 auto;padding:4px 20px 60px" id="dash-content"></div>
+</div>
+
+<script>
+// CONFIG
+var API_URL = '/api/responses';
+var CODE = 'SBLOCCA';
+
+// STATE
+var responses = [];
+var answers = {};
+var altTexts = {};
+var currentSec = 0;
+var confirmDeleteIdx = -1;
+
+var SECTIONS = [
+  { id:"info", title:"Profilo", subtitle:"Informazioni di base — anonime per area", questions:[
+    {id:"ruolo",text:"Qual è il tuo livello in azienda?",type:"single",options:["Partner / Founding Partner","Senior Advisor","Associato / Analyst","Funzione di supporto (NPR/PHIRE)"]},
+    {id:"area",text:"In quale area lavori prevalentemente?",type:"multi",max:2,options:["Structured Finance / Private Debt","Crediti Fiscali / Settore Pubblico","Real Estate / Special Situations","NPL Management / Servicing","Trasversale / più aree"]},
+    {id:"anzianita",text:"Da quanto tempo lavori in Phinance?",type:"single",options:["Meno di 1 anno","1-3 anni","3-5 anni","Più di 5 anni"]}
+  ]},
+  { id:"bottlenecks", title:"Colli di Bottiglia", subtitle:"Cosa rallenta il tuo lavoro quotidiano", questions:[
+    {id:"rallentamenti",text:"Quali fattori rallentano di più il tuo lavoro?",type:"multi",max:4,options:["Raccolta documentale dai clienti/cedenti","Verifica e validazione dei crediti/asset","Coordinamento tra team interni (Phinance/PHIRE/NPR)","Tempi di risposta di controparti esterne (banche, studi legali)","Approvazioni e processi decisionali interni","Produzione di report e analisi per gli investitori","Gestione manuale di dati e fogli di calcolo","Mancanza di dati storici facilmente accessibili","Comunicazione frammentata (email, telefono, chat)"]},
+    {id:"frequenza_rallentamenti",text:"Con quale frequenza questi rallentamenti impattano le tue deadline?",type:"single",options:["Quasi ogni giorno","Più volte a settimana","Una volta a settimana","Qualche volta al mese","Raramente"]},
+    {id:"fase_critica",text:"In quale fase si concentrano i maggiori ritardi?",type:"multi",max:2,options:["Origination / sourcing dell'operazione","Due diligence e analisi preliminare","Strutturazione e modellizzazione finanziaria","Negoziazione con investitori/controparti","Documentazione legale e closing","Gestione post-closing e monitoring"]}
+  ]},
+  { id:"complessita", title:"Complessità Operative", subtitle:"Le sfide più impegnative nel lavoro", questions:[
+    {id:"complessita_alta",text:"Quali attività ti richiedono più tempo e sforzo?",type:"multi",max:4,options:["Modellizzazione finanziaria e pricing degli asset","Preparazione di pitch e materiali per investitori","Analisi e classificazione di grandi volumi di crediti","Coordinamento multi-servicer (per NPR)","Due diligence tecnica immobiliare (per PHIRE)","Monitoraggio delle collection e performance dei portafogli","Adeguamento a nuove normative e regolamentazioni","Gestione delle relazioni con più investitori contemporaneamente","Riconciliazione dati tra diversi sistemi e fonti"]},
+    {id:"errori_rischio",text:"In quale attività il rischio di errore ti preoccupa di più?",type:"multi",max:2,options:["Calcoli e modelli finanziari","Verifica della validità dei crediti fiscali","Valutazione degli asset immobiliari","Reportistica verso gli investitori","Compliance normativa e documentale","Gestione dei flussi di cassa dei veicoli SPV"]}
+  ]},
+  { id:"strumenti", title:"Strumenti e Tecnologia", subtitle:"Cosa funziona e cosa no", questions:[
+    {id:"strumenti_quotidiani",text:"Quali strumenti usi quotidianamente?",type:"multi",max:99,options:["Microsoft Excel / fogli di calcolo","Bloomberg / Reuters","Software gestionale NPR proprietario","Email (Outlook / altro)","PowerPoint per presentazioni","Piattaforma BlockInvest","Software di gestione documentale (DMS)","CRM / database contatti","Strumenti di project management","WhatsApp / Telegram per comunicazioni rapide"]},
+    {id:"strumenti_obsoleti",text:"Quali strumenti consideri inadeguati o obsoleti?",type:"multi",max:4,options:["I fogli Excel sono troppo complessi e fragili","Non abbiamo un vero CRM per gestire le relazioni","Il sistema di gestione documentale è carente o assente","Manca un tool di project management strutturato","La reportistica è troppo manuale","Non abbiamo un data room digitale efficiente","I modelli finanziari non sono standardizzati","La comunicazione interna è frammentata su troppi canali","Nessuno - siamo ben attrezzati"]},
+    {id:"automazione_desiderata",text:"Quale attività vorresti fosse più automatizzata?",type:"multi",max:3,options:["Generazione automatica di report per investitori","Scoring e classificazione dei crediti","Raccolta e verifica documentale dai cedenti","Monitoraggio in tempo reale dei portafogli","Aggiornamento automatico dei modelli finanziari","Produzione di pitch book e presentazioni","Alert su scadenze normative e contrattuali","Riconciliazione automatica dei dati tra sistemi"]}
+  ]},
+  { id:"facilitatori", title:"Cosa Funziona Bene", subtitle:"Punti di forza e facilitatori", questions:[
+    {id:"punti_forza",text:"Quali aspetti consideri un vero punto di forza?",type:"multi",max:4,options:["La competenza e l'esperienza del team","La rete di relazioni con investitori e banche","La capacità di innovare nelle strutture finanziarie","La collaborazione tra le diverse aree (Phinance/PHIRE/NPR)","La flessibilità e velocità decisionale","L'allineamento di interessi con co-investimento","Il rapporto diretto e di fiducia con i clienti","La reputazione sul mercato"]},
+    {id:"miglioramento_impatto",text:"Se potessi migliorare UNA sola cosa per la tua produttività?",type:"single",options:["Accesso più rapido a dati e informazioni storiche","Migliori strumenti di analisi e modellizzazione","Processi interni più snelli e standardizzati","Migliore coordinamento tra team e sedi","Automazione delle attività ripetitive","Una piattaforma unica per il ciclo dell'operazione","Più risorse umane nel team"]}
+  ]},
+  { id:"futuro", title:"Visione e Priorità", subtitle:"Opportunità e necessità future", questions:[
+    {id:"priorita_tech",text:"Quale investimento tech avrebbe il maggiore impatto?",type:"multi",max:3,options:["Piattaforma di data analytics e business intelligence","Sistema di due diligence e scoring con AI","Dashboard in tempo reale per investitori","Automazione del workflow operativo end-to-end","Potenziamento blockchain/tokenizzazione","CRM avanzato per relazioni e pipeline","Sistema di document management centralizzato"]},
+    {id:"crescita_ostacolo",text:"Principale ostacolo alla crescita nei prossimi 2-3 anni?",type:"multi",max:2,options:["Capacità operativa limitata rispetto al volume di deal","Dipendenza eccessiva da processi manuali","Difficoltà a scalare su nuovi mercati/asset class","Competizione da player più strutturati","Evoluzione normativa incerta","Necessità di attrarre nuovi talenti","Mancanza di infrastruttura tecnologica adeguata"]}
+  ]}
+];
+
+// NAVIGATION
+function showPage(id) {
+  var pages = ['page-landing','page-auth','page-survey','page-done','page-dash'];
+  for (var i = 0; i < pages.length; i++) {
+    document.getElementById(pages[i]).classList.add('hide');
+  }
+  document.getElementById(id).classList.remove('hide');
+  window.scrollTo(0, 0);
+}
+
+function showLanding() {
+  loadResponses();
+  showPage('page-landing');
+}
+
+function showAuth() {
+  document.getElementById('pw-input').value = '';
+  document.getElementById('pw-error').classList.add('hide');
+  showPage('page-auth');
+}
+
+function tryUnlock() {
+  var pw = document.getElementById('pw-input').value.trim().toUpperCase();
+  if (pw === CODE) {
+    loadResponses().then(function() { renderDashboard(); showPage('page-dash'); });
+  } else {
+    document.getElementById('pw-error').classList.remove('hide');
+  }
+}
+
+// API
+function loadResponses() {
+  return fetch(API_URL).then(function(r) { return r.json(); }).then(function(data) {
+    responses = data || [];
+    var el = document.getElementById('resp-count-landing');
+    if (el) el.textContent = responses.length > 0 ? '(' + responses.length + ')' : '';
+    var dc = document.getElementById('dash-count');
+    if (dc) dc.textContent = responses.length;
+  }).catch(function() { responses = []; });
+}
+
+function saveResponse(data) {
+  return fetch(API_URL, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(data)
+  }).then(function(r) { return r.json(); });
+}
+
+function deleteResponse(id) {
+  return fetch(API_URL + '?id=' + id, { method: 'DELETE' }).then(function(r) { return r.json(); });
+}
+
+// SURVEY
+function startSurvey() {
+  answers = {};
+  altTexts = {};
+  currentSec = 0;
+  renderSection();
+  showPage('page-survey');
+}
+
+function pick(qId, opt, type, max) {
+  if (type === 'single') {
+    answers[qId] = answers[qId] === opt ? null : opt;
+  } else {
+    var cur = answers[qId] || [];
+    var idx = cur.indexOf(opt);
+    if (idx >= 0) {
+      cur.splice(idx, 1);
+    } else if (cur.length < max) {
+      cur.push(opt);
+    }
+    answers[qId] = cur;
+  }
+  renderSection();
+}
+
+function setAltro(qId, val) {
+  altTexts[qId] = val;
+  renderSection();
+}
+
+function secOk(si) {
+  var qs = SECTIONS[si].questions;
+  for (var i = 0; i < qs.length; i++) {
+    var q = qs[i];
+    var a = answers[q.id];
+    if (q.type === 'single') {
+      if (a === '__altro__') { if (!(altTexts[q.id] || '').trim()) return false; }
+      else if (!a) return false;
+    } else {
+      if (!a || a.length === 0) return false;
+      if (a.indexOf('__altro__') >= 0 && !(altTexts[q.id] || '').trim()) return false;
+    }
+  }
+  return true;
+}
+
+function renderSection() {
+  var sec = SECTIONS[currentSec];
+  var isLast = currentSec === SECTIONS.length - 1;
+  var ok = secOk(currentSec);
+
+  document.getElementById('back-label').textContent = currentSec > 0 ? 'Indietro' : 'Home';
+  document.getElementById('sec-counter').textContent = (currentSec + 1) + ' / ' + SECTIONS.length;
+  document.getElementById('progress-fill').style.width = ((currentSec + (ok ? 1 : 0.5)) / SECTIONS.length * 100) + '%';
+
+  var btn = document.getElementById('survey-next-btn');
+  if (isLast) {
+    btn.textContent = 'Invia Risposte';
+    btn.disabled = false;
+    btn.style.background = '#1E3A5F';
+    btn.style.color = '#fff';
+    btn.style.cursor = 'pointer';
+  } else {
+    btn.textContent = 'Avanti \u2192';
+    btn.disabled = !ok;
+    btn.style.background = ok ? '#1E3A5F' : '#E2E6EB';
+    btn.style.color = ok ? '#fff' : '#8C95A1';
+    btn.style.cursor = ok ? 'pointer' : 'default';
+  }
+
+  var hint = document.getElementById('sec-hint');
+  hint.textContent = (!ok && !isLast) ? 'Rispondi a tutte le domande per proseguire' : '';
+
+  var html = '<div style="margin-bottom:24px"><h2 class="ft navy" style="font-size:20px;font-weight:400;margin-bottom:4px">' + sec.title + '</h2><p style="color:#8C95A1;font-size:13px">' + sec.subtitle + '</p></div>';
+
+  for (var qi = 0; qi < sec.questions.length; qi++) {
+    var q = sec.questions[qi];
+    var sel = answers[q.id];
+    var altroOn = q.type === 'single' ? sel === '__altro__' : (sel && sel.indexOf('__altro__') >= 0);
+    var hintText = '';
+    if (q.type === 'multi') hintText = q.max >= 99 ? 'Seleziona tutte le opzioni pertinenti' : 'Seleziona fino a ' + q.max;
+
+    html += '<div style="margin-bottom:24px;background:#fff;border-radius:10px;padding:22px;border:1px solid #E2E6EB">';
+    html += '<p class="navy" style="font-size:14px;font-weight:600;margin-bottom:3px">' + q.text + '</p>';
+    if (hintText) html += '<p style="color:#8C95A1;font-size:11px;margin-bottom:12px">' + hintText + '</p>';
+    else html += '<div style="height:8px"></div>';
+
+    html += '<div style="display:flex;flex-direction:column;gap:5px">';
+    for (var oi = 0; oi < q.options.length; oi++) {
+      var opt = q.options[oi];
+      var isOn = q.type === 'single' ? sel === opt : (sel && sel.indexOf(opt) >= 0);
+      var cls = isOn ? 'option-btn selected' : 'option-btn';
+      var dotCls = 'dot ' + (q.type === 'single' ? 'radio' : 'check') + (isOn ? ' on' : '');
+      html += '<button class="' + cls + '" onclick="pick(\'' + q.id + '\',\'' + opt.replace(/'/g, "\\'") + '\',\'' + q.type + '\',' + (q.max || 1) + ')"><span class="' + dotCls + '">' + (isOn ? '&#10003;' : '') + '</span>' + opt + '</button>';
+    }
+    // Altro
+    var altroCls = altroOn ? 'option-btn altro-selected' : 'option-btn';
+    var altroDotCls = 'dot ' + (q.type === 'single' ? 'radio' : 'check') + (altroOn ? ' on altro' : '');
+    html += '<button class="' + altroCls + '" onclick="pick(\'' + q.id + '\',\'__altro__\',\'' + q.type + '\',' + (q.max || 1) + ')"><span class="' + altroDotCls + '">' + (altroOn ? '&#10003;' : '') + '</span>Altro...</button>';
+    if (altroOn) {
+      html += '<input type="text" class="altro-input" placeholder="Specifica qui..." value="' + (altTexts[q.id] || '').replace(/"/g, '&quot;') + '" oninput="setAltro(\'' + q.id + '\', this.value)">';
+    }
+    html += '</div></div>';
+  }
+
+  document.getElementById('survey-content').innerHTML = html;
+}
+
+function surveyBack() {
+  if (currentSec > 0) { currentSec--; renderSection(); window.scrollTo(0, 0); }
+  else showLanding();
+}
+
+function surveyNext() {
+  var isLast = currentSec === SECTIONS.length - 1;
+  if (isLast) {
+    submitSurvey();
+  } else if (secOk(currentSec)) {
+    currentSec++;
+    renderSection();
+    window.scrollTo(0, 0);
+  }
+}
+
+function submitSurvey() {
+  var f = {};
+  var keys = Object.keys(answers);
+  for (var i = 0; i < keys.length; i++) {
+    var k = keys[i];
+    var v = answers[k];
+    if (Array.isArray(v)) {
+      var mapped = [];
+      for (var j = 0; j < v.length; j++) {
+        mapped.push(v[j] === '__altro__' ? 'Altro: ' + (altTexts[k] || '') : v[j]);
+      }
+      f[k] = mapped;
+    } else {
+      f[k] = v === '__altro__' ? 'Altro: ' + (altTexts[k] || '') : v;
+    }
+  }
+  saveResponse(f).then(function() {
+    showPage('page-done');
+  }).catch(function() {
+    showPage('page-done');
+  });
+}
+
+// DASHBOARD
+function countField(field) {
+  var counts = {};
+  for (var i = 0; i < responses.length; i++) {
+    var v = responses[i].data ? responses[i].data[field] : null;
+    if (!v) continue;
+    if (Array.isArray(v)) {
+      for (var j = 0; j < v.length; j++) counts[v[j]] = (counts[v[j]] || 0) + 1;
+    } else {
+      counts[v] = (counts[v] || 0) + 1;
+    }
+  }
+  return Object.entries(counts).sort(function(a, b) { return b[1] - a[1]; });
+}
+
+function makeCard(title, field, color) {
+  var data = countField(field);
+  var n = responses.length;
+  var h = '<div class="card"><h4 class="navy" style="font-size:13px;margin-bottom:14px;font-weight:600;line-height:1.4">' + title + '</h4>';
+  if (data.length === 0) {
+    h += '<p style="color:#8C95A1;font-size:12px">Nessun dato</p>';
+  } else {
+    for (var i = 0; i < data.length; i++) {
+      var pct = n > 0 ? data[i][1] / n * 100 : 0;
+      h += '<div style="margin-bottom:8px"><div style="display:flex;justify-content:space-between;font-size:12px;color:#5C6670;margin-bottom:3px"><span style="flex:1;padding-right:8px">' + data[i][0] + '</span><span style="font-weight:700;color:' + color + ';white-space:nowrap">' + data[i][1] + ' (' + Math.round(pct) + '%)</span></div><div class="bar-bg"><div class="bar-fill" style="width:' + pct + '%;background:' + color + '"></div></div></div>';
+    }
+  }
+  h += '</div>';
+  return h;
+}
+
+function makeSH(title, color) {
+  return '<div class="section-head"><div class="section-dot" style="background:' + color + '"></div><h3 class="navy" style="font-size:15px;font-weight:600">' + title + '</h3></div>';
+}
+
+function renderDashboard() {
+  var n = responses.length;
+  document.getElementById('dash-count').textContent = n;
+
+  if (n === 0) {
+    document.getElementById('dash-content').innerHTML = '<div style="text-align:center;padding:80px 20px;color:#8C95A1"><p style="font-size:15px">Nessuna risposta ancora ricevuta.</p></div>';
+    return;
+  }
+
+  var h = '';
+  h += makeSH('Profilo Rispondenti', '#3B7DD8');
+  h += '<div class="grid">' + makeCard('Livello', 'ruolo', '#1E3A5F') + makeCard('Area', 'area', '#2B5A8A') + makeCard('Anzianità', 'anzianita', '#3B7DD8') + '</div>';
+  h += makeSH('Colli di Bottiglia', '#C0392B');
+  h += '<div class="grid">' + makeCard('Fattori di rallentamento', 'rallentamenti', '#C0392B') + makeCard('Frequenza impatto', 'frequenza_rallentamenti', '#E74C3C') + makeCard('Fase critica', 'fase_critica', '#D4811A') + '</div>';
+  h += makeSH('Complessità Operative', '#D4811A');
+  h += '<div class="grid">' + makeCard('Più time-consuming', 'complessita_alta', '#D4811A') + makeCard('Rischio errore', 'errori_rischio', '#D4A030') + '</div>';
+  h += makeSH('Strumenti e Tecnologia', '#3B7DD8');
+  h += '<div class="grid">' + makeCard('Uso quotidiano', 'strumenti_quotidiani', '#3B7DD8') + makeCard('Obsoleti / inadeguati', 'strumenti_obsoleti', '#7B4DAA') + makeCard('Automazione desiderata', 'automazione_desiderata', '#2B5A8A') + '</div>';
+  h += makeSH('Punti di Forza', '#27AE60');
+  h += '<div class="grid">' + makeCard('Punti di forza', 'punti_forza', '#27AE60') + makeCard('Miglioramento prioritario', 'miglioramento_impatto', '#2ECC71') + '</div>';
+  h += makeSH('Visione e Priorità', '#1E3A5F');
+  h += '<div class="grid">' + makeCard('Investimento tech', 'priorita_tech', '#1E3A5F') + makeCard('Ostacolo alla crescita', 'crescita_ostacolo', '#142C4A') + '</div>';
+
+  // Response management
+  h += '<div style="margin-top:48px;padding-top:24px;border-top:2px solid #E2E6EB">';
+  h += '<div class="section-head"><div class="section-dot" style="background:#C0392B"></div><h3 class="navy" style="font-size:15px;font-weight:600">Gestione Risposte</h3></div>';
+  h += '<p style="color:#8C95A1;font-size:12px;margin-bottom:16px">Clicca Elimina per rimuovere una risposta.</p>';
+  for (var i = 0; i < responses.length; i++) {
+    var r = responses[i];
+    var d = r.data || {};
+    var ts = r.created_at ? new Date(r.created_at) : null;
+    var dateStr = ts ? ts.toLocaleDateString('it-IT', {day:'numeric',month:'short',year:'numeric'}) + ' ' + ts.toLocaleTimeString('it-IT',{hour:'2-digit',minute:'2-digit'}) : '';
+    var ruolo = d.ruolo || 'Non specificato';
+    var area = Array.isArray(d.area) ? d.area.join(', ') : (d.area || 'Non specificata');
+    h += '<div class="resp-row" id="resp-row-' + i + '"><div style="flex:1;min-width:0"><div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap"><span style="font-size:13px;font-weight:600;color:#1E3A5F">#' + (i + 1) + '</span><span style="font-size:12px;color:#5C6670">' + ruolo + '</span><span style="font-size:11px;color:#8C95A1">•</span><span style="font-size:12px;color:#8C95A1">' + area + '</span></div><div style="font-size:11px;color:#9BA7B4;margin-top:2px">' + dateStr + '</div></div>';
+    h += '<div id="resp-actions-' + i + '"><button class="btn btn-ghost btn-sm" style="color:#C0392B" onclick="confirmDelete(' + i + ')">Elimina</button></div>';
+    h += '</div>';
+  }
+  h += '</div>';
+
+  document.getElementById('dash-content').innerHTML = h;
+}
+
+function confirmDelete(idx) {
+  var el = document.getElementById('resp-actions-' + idx);
+  var rid = responses[idx].id;
+  el.innerHTML = '<button class="btn btn-danger btn-sm" onclick="doDelete(\'' + rid + '\')">Conferma</button> <button class="btn btn-ghost btn-sm" onclick="renderDashboard()">Annulla</button>';
+  document.getElementById('resp-row-' + idx).classList.add('confirming');
+}
+
+function doDelete(id) {
+  deleteResponse(id).then(function() {
+    return loadResponses();
+  }).then(function() {
+    renderDashboard();
+  });
+}
+
+function exportPDF() {
+  var n = responses.length;
+  if (n === 0) return;
+  var w = window.open('', '_blank');
+  if (!w) return;
+  var allQ = [];
+  for (var si = 0; si < SECTIONS.length; si++) {
+    for (var qi = 0; qi < SECTIONS[si].questions.length; qi++) {
+      allQ.push({ t: SECTIONS[si].questions[qi].text, d: countField(SECTIONS[si].questions[qi].id) });
+    }
+  }
+  var dateStr = new Date().toLocaleDateString('it-IT', {day:'numeric',month:'long',year:'numeric'});
+  var rows = '';
+  for (var ri = 0; ri < allQ.length; ri++) {
+    var c = allQ[ri];
+    var bars = '';
+    for (var bi = 0; bi < c.d.length; bi++) {
+      var pct = Math.round(c.d[bi][1] / n * 100);
+      bars += '<tr><td style="padding:5px 8px;font-size:11px;border-bottom:1px solid #eee;width:55%">' + c.d[bi][0] + '</td><td style="padding:5px 8px;width:25%"><div style="background:#EDF2F7;border-radius:3px;height:6px;overflow:hidden"><div style="width:' + pct + '%;height:100%;background:#1E3A5F;border-radius:3px"></div></div></td><td style="padding:5px 8px;font-size:11px;font-weight:700;color:#1E3A5F;text-align:right;width:20%">' + c.d[bi][1] + ' (' + pct + '%)</td></tr>';
+    }
+    rows += '<div style="margin-bottom:20px;break-inside:avoid"><h3 style="font-size:12px;color:#1E3A5F;margin:0 0 6px;font-family:Georgia,serif">' + c.t + '</h3><table style="width:100%;border-collapse:collapse">' + bars + '</table></div>';
+  }
+  w.document.write('<!DOCTYPE html><html><head><title>Phinance Partners Assessment</title><style>@media print{body{-webkit-print-color-adjust:exact;print-color-adjust:exact}}</style></head><body style="font-family:Segoe UI,sans-serif;max-width:760px;margin:0 auto;padding:32px 24px"><div style="border-bottom:2px solid #1E3A5F;padding-bottom:16px;margin-bottom:24px;display:flex;justify-content:space-between;align-items:flex-end"><div><span style="font-family:Georgia,serif;font-size:32px;color:#1E3A5F;margin-right:8px">&Phi;</span><span style="font-family:Georgia,serif;font-size:18px;color:#1E3A5F">PHINANCE</span> <span style="font-size:14px;color:#9BA7B4;letter-spacing:2px">PARTNERS</span><br><span style="font-size:13px;color:#5C6670;margin-top:4px;display:inline-block">Assessment Operativo — Risultati</span></div><div style="text-align:right"><p style="color:#9BA7B4;font-size:11px;margin:0">' + n + ' risposte</p><p style="color:#9BA7B4;font-size:10px;margin:2px 0 0">' + dateStr + '</p></div></div>' + rows + '<div style="margin-top:32px;padding-top:12px;border-top:1px solid #E2E6EB;text-align:center;color:#9BA7B4;font-size:9px">Phinance Partners S.p.A. — Documento riservato</div></body></html>');
+  w.document.close();
+  setTimeout(function() { w.print(); }, 600);
+}
+
+// INIT
+loadResponses();
+</script>
+</body>
+</html>
